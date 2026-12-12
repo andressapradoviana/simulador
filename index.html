@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Simulação da Reforma Tributária – Quality</title>
+<style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f1fa;color:#1d1730;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.box{background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(35,7,89,.12);padding:32px;width:min(380px,88vw);text-align:center}
+h1{font-size:19px;margin:0 0 10px;color:#230759}p{margin:0;color:#5c5470;font-size:14px;line-height:1.5}</style></head>
+<body><div class="box"><h1>Simulação da Reforma Tributária</h1><p id="m">Abrindo a sua simulação…</p></div>
+<script>
+(async()=>{const m=document.getElementById('m');const bad=t=>{m.textContent=t||'Link incompleto. Use o link enviado pela Quality Assessoria Contábil.'};
+ try{const c=(new URLSearchParams(location.search).get('c')||'').replace(/[^\w-]/g,'');const k=(new URLSearchParams(location.hash.slice(1)).get('k')||'');
+  if(!c||!k)return bad();
+  const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice(0,(4-s.length%4)%4)),ch=>ch.charCodeAt(0));
+  const r=await fetch('d_'+c+'.txt',{cache:'no-store'});if(!r.ok)return bad();
+  const all=b64((await r.text()).trim()),iv=all.slice(0,12),ct=all.slice(12);
+  const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
+  window.__COD=c;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}document.open();document.write(html);document.close();
+ }catch(e){bad('Não foi possível abrir este link. Confira se copiou o link completo enviado pela Quality.')}})();
+</script></body></html>
