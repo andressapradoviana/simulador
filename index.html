@@ -3,18 +3,28 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Simulação da Reforma Tributária – Quality</title>
 <style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f1fa;color:#1d1730;display:flex;min-height:100vh;align-items:center;justify-content:center}
-.box{background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(35,7,89,.12);padding:32px;width:min(380px,88vw);text-align:center}
-h1{font-size:19px;margin:0 0 10px;color:#230759}p{margin:0;color:#5c5470;font-size:14px;line-height:1.5}</style></head>
-<body><div class="box"><h1>Simulação da Reforma Tributária</h1><p id="m">Abrindo a sua simulação…</p></div>
+.box{background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(35,7,89,.12);padding:32px;width:min(380px,88vw)}
+h1{font-size:19px;margin:0 0 8px;color:#230759}p{margin:0 0 18px;color:#5c5470;font-size:14px;line-height:1.5}
+input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid #cfc6e3;border-radius:8px;letter-spacing:1px;text-transform:uppercase}
+button{margin-top:14px;width:100%;font-size:16px;padding:12px;border:0;border-radius:8px;background:#230759;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+#m{margin-top:12px;font-size:14px;color:#b3261e;min-height:20px}</style></head>
+<body><form class="box" id="f">
+<h1>Simulação da Reforma Tributária</h1>
+<p>Quality Assessoria Contábil. Digite a senha que você recebeu junto com o link.</p>
+<input id="s" type="password" autocomplete="off" placeholder="Senha" autofocus>
+<button id="b">Abrir a simulação</button><div id="m"></div></form>
 <script>
-(async()=>{const m=document.getElementById('m');const bad=t=>{m.textContent=t||'Link incompleto. Use o link enviado pela Quality Assessoria Contábil.'};
- try{const c=(new URLSearchParams(location.search).get('c')||'').replace(/[^\w-]/g,'');const k=(new URLSearchParams(location.hash.slice(1)).get('k')||'');
-  if(!c||!k)return bad();
-  const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice(0,(4-s.length%4)%4)),ch=>ch.charCodeAt(0));
-  const r=await fetch('d_'+c+'.txt',{cache:'no-store'});if(!r.ok)return bad();
-  const all=b64((await r.text()).trim()),iv=all.slice(0,12),ct=all.slice(12);
-  const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
-  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
-  window.__COD=c;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}document.open();document.write(html);document.close();
- }catch(e){bad('Não foi possível abrir este link. Confira se copiou o link completo enviado pela Quality.')}})();
+const c=(new URLSearchParams(location.search).get('c')||'').replace(/[^\w-]/g,'');
+const f=document.getElementById('f'),b=document.getElementById('b'),m=document.getElementById('m');
+if(!c){m.textContent='Link incompleto. Use o link enviado pela Quality.';b.disabled=true}
+const b64=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+f.onsubmit=async e=>{e.preventDefault();const pw=document.getElementById('s').value.trim().toUpperCase();if(!pw||!c)return;
+ b.disabled=true;m.style.color='#5c5470';m.textContent='Abrindo…';
+ try{const r=await fetch('d_'+c+'.txt',{cache:'no-store'});if(!r.ok)throw 0;
+  const all=b64((await r.text()).trim()),salt=all.slice(0,16),iv=all.slice(16,28),ct=all.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let html;try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct))}catch(x){b.disabled=false;m.style.color='#b3261e';m.textContent='Senha incorreta. Confira a senha enviada pela Quality.';return}
+  window.__COD=c;document.open();document.write(html);document.close();
+ }catch(x){b.disabled=false;m.style.color='#b3261e';m.textContent='Não foi possível abrir. Confira se o link está completo.'}};
 </script></body></html>
